@@ -169,12 +169,7 @@ video{width:100%;aspect-ratio:9/16;max-height:72vh;border-radius:16px;background
 .tabs a.on{color:var(--teal)}
 .nav{display:flex;gap:8px;padding:10px 16px}
 a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
-/* 빌라모자이크 추가분 (참고 페이지 CSS 뒤에만 덧붙임) */
-.hero.calm{background:linear-gradient(150deg,#241d12 0%,#18191c 75%);border-color:#3a3020}
-.hero.calm .k{color:var(--teal)}.hero.calm .k::before{background:var(--teal);box-shadow:0 0 10px rgba(201,169,110,.7)}
-.tiles .tile:last-child:nth-child(odd){grid-column:1/-1;min-height:0;flex-direction:row;align-items:center}
-.tipc{border-color:#3a3122}.tipc h3{font-size:12px;letter-spacing:.2em;color:var(--teal);font-weight:400}
-.step .card+.card{margin-top:0}
+/* 참고 페이지 CSS만 사용. 추가 색·홈 카드 스타일은 넣지 않습니다. */
 
 </style>
 </head>
@@ -463,7 +458,7 @@ for (const d of SRC) addMachine(U => {
  const {ic,K,warn,card,legend,faq,table} = U;
  const ID = IDMAP[d.id] || d.id;
  const k = s => String(s||'').replace(/\[([^\]\n]{1,14})\]/g,(_,x)=>K(x));
- const tip = t => `<div class="card tipc"><h3>참고</h3><p>${k(t)}</p></div>`;
+ const tip = t => `<div class="card"><h3>참고</h3><p>${k(t)}</p></div>`;
  const link = l => { if(!l) return '';
    const m = /^#\/device\/([^/]+)\/guide\/([^/]+)/.exec(l.href||''); if(!m) return '';
    const g = m[2]; return `<a class="btn" href="#${ID}-${g}" data-reset="${g}" style="width:100%;margin-bottom:12px">${l.label} ${ic('chev')}</a>`; };
@@ -511,8 +506,8 @@ for (const d of SRC) addMachine(U => {
  return {
   id:ID, alias:d.id, model:stripModel(d.model), name:d.name, brand:d.brand, tagline:d.sub, sub:d.lead,
   hero: pending
-    ? {tag:(d.hero&&d.hero.tag)||'', tone:'calm', title:'사용법 준비 중', sub:'설명서 확인 후 추가 예정 · 사용 전 직원에게 문의해 주세요', to:screens.spec?'spec':'', btn:'제원 · AS 보기'}
-    : {tag:d.hero.tag, tone:'calm', title:d.hero.title, sub:d.hero.meta||'', to:heroG},
+    ? {tag:(d.hero&&d.hero.tag)||'', tone:'warm', title:'사용법 준비 중', sub:'설명서 확인 후 추가 예정 · 사용 전 직원에게 문의해 주세요', to:screens.spec?'spec':'', btn:'제원 · AS 보기'}
+    : {tag:d.hero.tag, tone:'warm', title:d.hero.title, sub:d.hero.meta||'', to:heroG},
   tiles, help, tabs, fine:d.footer||'', screens
  };
 });
@@ -548,8 +543,8 @@ function listHTML(){
  let no=0;
  const body=cats.map(c=>{const ms=M.filter(m=>(m.cat||'기타')===c&&hit(m));if(!ms.length)return'';
   return `<section class="dir"><h3>${c}</h3>`+ms.map(m=>{no++;return `<a class="ent" href="#${m.id}"><span class="no">${String(no).padStart(2,'0')}</span><div><b>${m.name}</b><span>${m.tagline||m.sub||''}</span><em>${[m.brand,m.model].filter(Boolean).join(' · ')}</em></div>${ic('chev','ch')}</a>`;}).join('')+'</section>';}).join('');
- return `<div class="guide"><p class="kick">VILLA MOSAIC · GUEST GUIDE</p><h2>기기 이용 안내</h2><p>머무시는 동안 편하게 쓰실 수 있도록<br>사용법을 한곳에 모았습니다.</p><div class="orn"><i></i></div></div>
- ${M.length>4?`<label class="search">${ic('search')}<input id="q" type="search" placeholder="찾으시는 기기" value="${q.replace(/"/g,'&quot;')}"></label>`:''}
+ return `<div class="guide"><p class="kick">GUEST GUIDE</p><h2>기기 이용 안내</h2><p>머무시는 동안 편하게 쓰실 수 있도록<br>사용법을 한곳에 모았습니다.</p><div class="orn"><i></i></div></div>
+ ${M.length>99?`<label class="search">${ic('search')}<input id="q" type="search" placeholder="찾으시는 기기" value="${q.replace(/"/g,'&quot;')}"></label>`:''}
  <div id="lst">${body||'<p class="empty">찾으시는 기기가 없습니다</p>'}</div>
  <div class="note"><b>도움이 필요하시면</b>언제든 직원에게 말씀해 주세요.</div>
  <p class="sign">· WITH CARE ·</p>`;
