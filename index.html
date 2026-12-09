@@ -1004,8 +1004,7 @@ function listHTML(){
  return `<div class="guide"><p class="kick">GUEST GUIDE</p><h2>기기 이용 안내</h2><p>머무시는 동안 편하게 쓰실 수 있도록<br>사용법을 한곳에 모았습니다.</p><div class="orn"><i></i></div></div>
  ${M.length>99?`<label class="search">${ic('search')}<input id="q" type="search" placeholder="찾으시는 기기" value="${q.replace(/"/g,'&quot;')}"></label>`:''}
  <div id="lst">${body||'<p class="empty">찾으시는 기기가 없습니다</p>'}</div>
- <div class="note"><b>도움이 필요하시면</b>언제든 직원에게 말씀해 주세요.</div>
- <p class="sign">· WITH CARE ·</p>`;
+`;
 }
 function homeHTML(m){
  const h=t=>'#'+m.id+'-'+t;
@@ -1018,7 +1017,7 @@ function homeHTML(m){
  ${m.tiles&&m.tiles.length?`<div class="sec">기능</div><div class="tiles">${m.tiles.map(tile).join('')}</div>`:''}
  ${m.help&&m.help.length?`<div class="sec">도움말</div><div class="list">${m.help.map(li).join('')}</div>`:''}
  ${m.staff&&m.staff.length?`<div class="sec">직원용</div><div class="list">${m.staff.map(li).join('')}</div>`:''}
- ${m.fine?`<p class="fine">${m.fine}</p>`:''}`;
+`;
 }
 function wizHTML(m,scr){
  const W=m.screens[scr].wiz,i=S(m.id)['w:'+scr]||0,s=W[i];
@@ -1101,8 +1100,7 @@ function villaListHTML(){
   return `<a class="ent" href="#/villa/${v.id}"><span class="no">${String(i+1).padStart(2,'0')}</span><div><b>${v.name}</b><span>${names.join(' · ')}</span></div>${ic('chev','ch')}</a>`;}).join('');
  return `<div class="guide"><p class="kick">GUEST GUIDE</p><h2>기기 이용 안내</h2><p>머무시는 동안 편하게 쓰실 수 있도록<br>사용법을 한곳에 모았습니다.</p><div class="orn"><i></i></div></div>
  <div id="lst"><section class="dir">${body}</section></div>
- <div class="note"><b>도움이 필요하시면</b>언제든 직원에게 말씀해 주세요.</div>
- <p class="sign">· WITH CARE ·</p>`;
+`;
 }
 function villaHTML(vid){
  const v=villaById[vid],groups=VGROUP[vid]||{};let no=0,cur=null,open=false,body='';
@@ -1112,8 +1110,7 @@ function villaHTML(vid){
  if(open)body+='</section>';
  return `<div class="guide"><p class="kick">GUEST GUIDE</p><h2>${v.name}</h2><p>머무시는 동안 편하게 쓰실 수 있도록<br>사용법을 한곳에 모았습니다.</p><div class="orn"><i></i></div></div>
  <div id="lst">${body}</div>
- <div class="note"><b>도움이 필요하시면</b>언제든 직원에게 말씀해 주세요.</div>
- <p class="sign">· WITH CARE ·</p>`;
+`;
 }
 
 const _renderV=render;
