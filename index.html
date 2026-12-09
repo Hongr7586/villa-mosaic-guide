@@ -997,8 +997,7 @@ addEventListener('hashchange',()=>{const n=parse(location.hash);if(key(n)!==key(
 function listHTML(){
  const f=q.trim().toLowerCase();
  const hit=m=>!f||[m.model,m.name,m.brand,m.cat,m.sub,m.tagline].join(' ').toLowerCase().includes(f);
- const ROOM_OF={js12a:'주차장',s3004:'거실',dishwasher:'주방',serif:'거실',ev3:'야외 테라스'};M.forEach(m=>{m.cat=ROOM_OF[m.id]||m.cat;});
- const ORDER=['주차장','거실','주방','야외 테라스'];const cats=[...new Set([...ORDER.filter(r=>M.some(m=>m.cat===r)),...M.map(m=>m.cat||'기타')])];
+ const cats=[...new Set(M.map(m=>m.cat||'기타'))];
  let no=0;
  const body=cats.map(c=>{const ms=M.filter(m=>(m.cat||'기타')===c&&hit(m));if(!ms.length)return'';
   return `<section class="dir"><h3>${c}</h3>`+ms.map(m=>{no++;return `<a class="ent" href="#${m.id}"><span class="no">${String(no).padStart(2,'0')}</span><div><b>${m.name}</b><span>${m.tagline||m.sub||''}</span><em>${[m.brand,m.model].filter(Boolean).join(' · ')}</em></div>${ic('chev','ch')}</a>`;}).join('')+'</section>';}).join('');
@@ -1056,10 +1055,95 @@ function render(){
  document.querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>{const [k,v]=b.dataset.set.split('=');S(m.id)[k]=v;render();});
 }
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;e.preventDefault();
- const r=parse(a.getAttribute('href'));if(a.dataset.reset&&r.m)S(r.m.id)['w:'+a.dataset.reset]=0;go(key(r));});
+ const href=a.getAttribute('href');const r=vparse(href);if(a.dataset.reset&&r.m)S(r.m.id)['w:'+a.dataset.reset]=0;go(href);});
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;
  if(e.key==='ArrowRight'&&$('#nx'))$('#nx').click(); if(e.key==='ArrowLeft'&&$('#pv')&&!$('#pv').disabled)$('#pv').click();});
+/* 별장 4곳: 홈 = 별장 목록, 별장 화면 = 그 별장의 기기 목록. 기기 내용은 한 벌만 두고 여러 별장이 같이 쓴다.
+   주소: #/villa/<villa>  별장 화면
+         #/villa/<villa>/device/<device>[/<screen>]  별장에서 연 기기 (뒤로 = 그 별장)
+         #/device/<device>  QR 등 직접 연 기기 (뒤로 = 홈) */
+let CV='';
+const VILLAS=[
+ {id:'darak',name:'다락'},
+ {id:'cheombeong',name:'첨벙'},
+ {id:'modak',name:'모닥'},
+ {id:'noji',name:'노지'}
+];
+const VDEV={darak:['js12a','ev3','dishwasher'],cheombeong:['js12a','ev3','dishwasher','serif'],modak:['js12a','ev3','dishwasher'],noji:['js12a','ev3','s3004']};
+const VGROUP={cheombeong:{serif:'카라반'}};   /* 별장 안 위치 표시 (첨벙의 더 세리프만 확인됨) */
+const PUB={js12a:'jump',s3004:'heater',dishwasher:'dishwasher',serif:'serif-tv',ev3:'ev3-grill'};
+const villaById=Object.fromEntries(VILLAS.map(v=>[v.id,v]));
+function vparse(h){
+ h=(h||'').replace(/^#/,'').replace(/^\//,'');
+ const vm=/^villa\/([^/]+)(?:\/(?:device|d)\/([^/]+)(?:\/(?:guide\/)?([^/?]+))?)?\/?$/.exec(h);
+ if(vm){
+  if(!villaById[vm[1]])return{m:null,scr:'',villa:''};
+  if(!vm[2])return{m:null,scr:'',villa:vm[1]};
+  const id=ALIAS[vm[2]]||vm[2],m=byId[id];
+  if(!m)return{m:null,scr:'',villa:vm[1]};
+  const scr=vm[3]||'';
+  return{m,scr:(scr&&m.screens[scr])||(scr==='pending'&&m.screens.pending)?scr:'',villa:vm[1]};
+ }
+ const r=parse(h);
+ if(/^(device|d)\//.test(h))return Object.assign({villa:''},r);   /* QR 등 직접 연 기기: 별장 없음 → 뒤로 = 홈 */
+ if(r.m&&CV&&(VDEV[CV]||[]).includes(r.m.id))return Object.assign({villa:CV},r);   /* 앱 안 이동: 보던 별장 유지 */
+ return Object.assign({villa:''},r);
+}
+function vkey(r){
+ if(r.villa){
+  if(!r.m)return'/villa/'+r.villa;
+  return '/villa/'+r.villa+'/device/'+(PUB[r.m.id]||r.m.id)+(r.scr?'/'+r.scr:'');
+ }
+ return key(r);
+}
+function villaListHTML(){
+ const body=VILLAS.map((v,i)=>{const names=VDEV[v.id].map(id=>{const m=byId[id];const g=(VGROUP[v.id]||{})[id];return m.name;});
+  return `<a class="ent" href="#/villa/${v.id}"><span class="no">${String(i+1).padStart(2,'0')}</span><div><b>${v.name}</b><span>${names.join(' · ')}</span></div>${ic('chev','ch')}</a>`;}).join('');
+ return `<div class="guide"><p class="kick">GUEST GUIDE</p><h2>기기 이용 안내</h2><p>머무시는 동안 편하게 쓰실 수 있도록<br>사용법을 한곳에 모았습니다.</p><div class="orn"><i></i></div></div>
+ <div id="lst"><section class="dir">${body}</section></div>
+ <div class="note"><b>도움이 필요하시면</b>언제든 직원에게 말씀해 주세요.</div>
+ <p class="sign">· WITH CARE ·</p>`;
+}
+function villaHTML(vid){
+ const v=villaById[vid],groups=VGROUP[vid]||{};let no=0,cur=null,open=false,body='';
+ for(const id of VDEV[vid]){const m=byId[id];if(!m)continue;const g=groups[id]||'';
+  if(g!==cur){if(open)body+='</section>';body+=`<section class="dir">${g?`<h3>${g}</h3>`:''}`;open=true;cur=g;}
+  no++;body+=`<a class="ent" href="#/villa/${vid}/device/${PUB[id]||id}"><span class="no">${String(no).padStart(2,'0')}</span><div><b>${m.name}</b><span>${m.tagline||''}</span><em>${[m.brand,m.model].filter(Boolean).join(' · ')}</em></div>${ic('chev','ch')}</a>`;}
+ if(open)body+='</section>';
+ return `<div class="guide"><p class="kick">GUEST GUIDE</p><h2>${v.name}</h2><p>머무시는 동안 편하게 쓰실 수 있도록<br>사용법을 한곳에 모았습니다.</p><div class="orn"><i></i></div></div>
+ <div id="lst">${body}</div>
+ <div class="note"><b>도움이 필요하시면</b>언제든 직원에게 말씀해 주세요.</div>
+ <p class="sign">· WITH CARE ·</p>`;
+}
+
+const _renderV=render;
+render=function(){
+ CV=R.villa||'';
+ if(!R.m){
+  const bar=$('#bar'),dock=$('#dock');
+  if(R.villa){
+   bar.hidden=false;bar.className='bar line';
+   bar.innerHTML=`<button class="ib" id="bk" aria-label="뒤로">${ic('back')}</button><h1></h1>`;
+   $('#bk').onclick=()=>go('');
+  }else{bar.className='bar home';bar.innerHTML='';bar.hidden=true;}
+  $('#main').innerHTML=R.villa?villaHTML(R.villa):villaListHTML();
+  dock.hidden=true;$('#app').classList.add('nodock');
+  document.title=R.villa?`${villaById[R.villa].name} · 기기 이용 안내`:'기기 이용 안내';
+  return;
+ }
+ _renderV();
+ if(R.villa&&!R.scr){const bk=$('#bk');if(bk)bk.onclick=()=>go('/villa/'+R.villa);}
+};
+const _goV=go;
+go=function(h){
+ R=vparse(h);
+ try{const k=vkey(R);if(location.hash.slice(1)!==k)location.hash=k;}catch(e){}
+ render();scrollTo(0,0);
+};
+addEventListener('hashchange',()=>{const n=vparse(location.hash);if(vkey(n)!==vkey(R)){R=n;render();scrollTo(0,0);}});
+R=vparse(location.hash);
 render();
+
 }
 </script>
 </body>
